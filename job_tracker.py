@@ -29,10 +29,30 @@ DAYS_BACK = int(os.getenv('DAYS_BACK', '90'))
 def connect_to_icloud():
     """Connect to iCloud IMAP server"""
     print(f"Connecting to {IMAP_SERVER}...")
-    mail = imaplib.IMAP4_SSL(IMAP_SERVER, IMAP_PORT)
-    mail.login(ICLOUD_EMAIL, ICLOUD_PASSWORD)
-    print("✓ Connected successfully")
-    return mail
+    print(f"Email: {ICLOUD_EMAIL}")
+    print(f"Password length: {len(ICLOUD_PASSWORD) if ICLOUD_PASSWORD else 0} characters")
+
+    try:
+        mail = imaplib.IMAP4_SSL(IMAP_SERVER, IMAP_PORT)
+        print("✓ SSL connection established")
+    except Exception as e:
+        print(f"❌ Failed to establish SSL connection: {e}")
+        raise
+
+    try:
+        mail.login(ICLOUD_EMAIL, ICLOUD_PASSWORD)
+        print("✓ Authentication successful")
+        return mail
+    except imaplib.IMAP4.error as e:
+        print(f"\n❌ Authentication failed: {e}")
+        print("\nTroubleshooting steps:")
+        print("1. Make sure you're using an APP-SPECIFIC PASSWORD (not your regular iCloud password)")
+        print("   Generate one at: https://appleid.apple.com/account/manage")
+        print("   It should look like: xxxx-xxxx-xxxx-xxxx")
+        print("\n2. Verify your email address is correct (use @icloud.com, @me.com, or @mac.com)")
+        print("\n3. Ensure Two-Factor Authentication is enabled on your Apple ID")
+        print("\n4. Check that IMAP is enabled for your account")
+        raise
 
 
 def get_email_body(msg):
